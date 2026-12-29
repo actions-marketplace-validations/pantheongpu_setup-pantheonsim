@@ -37,6 +37,12 @@ inputs:
       own cuBLAS, cuSPARSE, cuFFT and so on: with `true` the linker resolves
       their dependencies to the simulator's libraries and the link fails.
     default: 'true'
+  verify-attestation:
+    description: >
+      Whether a prebuilt simulator must also carry a build provenance attestation from the
+      simulator's release workflow. `true` requires it, and the simulator is built from source
+      if the check fails. `false` checks the sha256 only. `auto` checks it when it can.
+    default: auto
 
 outputs:
   build-dir:
@@ -50,10 +56,11 @@ runs:
   using: composite
   steps:
     - id: sim
-      uses: pantheongpu/pantheonsim@840bbf6c281b973d62ea300d27c9c3fd6e929941
+      uses: pantheongpu/pantheonsim@4a6a9e506e3beceee2a76166680a41e812589184 # v0.2.3
       with:
         gpu: ${{ inputs.gpu }}
         count: ${{ inputs.count }}
         cuda-toolkit: ${{ inputs.cuda-toolkit }}
         rocm: ${{ inputs.rocm }}
         library-path: ${{ inputs.library-path }}
+        verify-attestation: ${{ inputs.verify-attestation }}
